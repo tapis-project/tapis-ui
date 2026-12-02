@@ -32,7 +32,7 @@ const JobInputField: React.FC<FileInputFieldProps> = ({
   return (
     <>
       <Collapse
-        open={!sourceUrl}
+        open
         title={name ?? 'File Input'}
         note={note}
         className={fieldArrayStyles.item}
@@ -106,7 +106,7 @@ const JobInputs: React.FC<{ arrayHelpers: FieldArrayRenderProps }> = ({
 
   return (
     <Collapse
-      open={false}
+      open
       title="File Inputs"
       note={`${jobInputs.length} items`}
       requiredText={requiredText}

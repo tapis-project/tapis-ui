@@ -6,12 +6,12 @@ const AppAttributes: React.FC = () => {
   return (
     <div>
       <h2>Application Attributes</h2>
-      <Collapse title="Application Attributes" className={styles['array']}>
+      <Collapse title="Application Attributes" className={styles['array']} open>
         <FormikInput
           name="owner"
           label="Application Owner"
           required={false}
-          description={`App Owner`}
+          description="Username of the application owner. Defaults to ${apiUserId}, the user creating the application."
           aria-label="Input"
         />
         <FormikCheck

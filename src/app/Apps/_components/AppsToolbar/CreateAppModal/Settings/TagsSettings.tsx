@@ -6,7 +6,7 @@ import { Apps } from '@tapis/tapis-typescript';
 const TagsSettings: React.FC = () => {
   const { values, setFieldValue } = useFormikContext<Apps.ReqPostApp>();
   const [newTag, setNewTag] = useState('');
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(true);
 
   const tags = values.tags ?? [];
 

@@ -149,7 +149,7 @@ const AppInputArrayField: React.FC<AppInputArrayFieldProps> = ({
   }`;
   return (
     <Collapse
-      open={!sourceUrls}
+      open
       title={name ?? 'File Input Array'}
       note={note}
       className={fieldArrayStyles.item}
@@ -241,6 +241,7 @@ const OptionalInputArray: React.FC<OptionalInputArrayProps> = ({
     <Collapse
       title={`${inputArray.name} ${included ? '(included)' : ''}`}
       className={styles['optional-input']}
+      open
     >
       <div className={fieldArrayStyles.description}>
         {inputArray.description ?? ''}
@@ -342,7 +343,7 @@ const AppInputArrays: React.FC<{ arrayHelpers: FieldArrayRenderProps }> = ({
 
   return (
     <Collapse
-      open={false}
+      open
       title="File Inputs Arrays"
       note={`${appInputArrays.length} items`}
       requiredText={requiredText}

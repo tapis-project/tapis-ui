@@ -1,6 +1,4 @@
-import {
-  createExtension,
-} from '@tapis/tapisui-extensions-core';
+import { createExtension } from '@tapis/tapisui-extensions-core';
 import { MyNewPage } from './pages';
 
 const extension = createExtension({

@@ -41,7 +41,7 @@ const ArrayGroup: React.FC<ArrayGroupProps> = ({
       name={name}
       render={(arrayHelpers) => (
         <Collapse
-          open={values.length > 0}
+          open
           title={label}
           note={`${values.length} items`}
           isCollapsable={true}

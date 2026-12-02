@@ -21,14 +21,14 @@ const ExecSystemDirs: React.FC = () => {
     [values]
   );
   return (
-    <Collapse title="Execution System Directories">
+    <Collapse title="Execution System Directories" open>
       <FormikTapisFile
         allowSystemChange={false}
         systemId={execSystemId}
         disabled={!execSystemId}
         name="jobAttributes.execSystemExecDir"
         label="Execution System Execution Directory"
-        description="The directory on the selected selection system for execution files"
+        description="Directory where application assets are staged and the working directory when the application launches."
         required={false}
         files={false}
         dirs={true}
@@ -39,7 +39,7 @@ const ExecSystemDirs: React.FC = () => {
         disabled={!execSystemId}
         name="jobAttributes.execSystemInputDir"
         label="Execution System Input Directory"
-        description="The directory on the selected selection system for input files"
+        description="Directory where Tapis stages the inputs required by the application."
         required={false}
         files={false}
         dirs={true}
@@ -50,7 +50,7 @@ const ExecSystemDirs: React.FC = () => {
         disabled={!execSystemId}
         name="jobAttributes.execSystemOutputDir"
         label="Execution System Output Directory"
-        description="The directory on the selected selection system for output files"
+        description="Directory where Tapis expects final output files; files here are candidates for archiving."
         required={false}
         files={false}
         dirs={true}
@@ -68,32 +68,32 @@ const ExecSystemQueueOptions: React.FC = () => {
     queueErrors.memoryMB ||
     queueErrors.nodeCount;
   return (
-    <Collapse title="Queue Parameters" isCollapsable={!hasErrors}>
+    <Collapse title="Queue Parameters" isCollapsable={!hasErrors} open>
       <FormikInput
         name="jobAttributes.nodeCount"
         label="Node Count"
-        description="The number of nodes to use for this job"
+        description="Number of nodes to request during job submission."
         required={false}
         type="number"
       />
       <FormikInput
         name="jobAttributes.coresPerNode"
         label="Cores Per Node"
-        description="The number of cores to use per node"
+        description="Number of cores per node to request during job submission."
         required={false}
         type="number"
       />
       <FormikInput
         name="jobAttributes.memoryMB"
         label="Memory, in Megabytes"
-        description="The amount of memory to use per node in megabytes"
+        description="Memory in megabytes to request during job submission."
         required={false}
         type="number"
       />
       <FormikInput
         name="jobAttributes.maxMinutes"
         label="Maximum Minutes"
-        description="The maximum amount of time in minutes for this job"
+        description="Run time in minutes to request during job submission."
         required={false}
         type="number"
       />
@@ -108,7 +108,7 @@ const MPIOptions: React.FC = () => {
     [values]
   );
   return (
-    <Collapse title="MPI Options">
+    <Collapse title="MPI Options" open>
       <FormikCheck
         name="jobAttributes.isMpi"
         label="Is MPI?"
@@ -186,7 +186,7 @@ export const ExecOptions: React.FC = () => {
           name="jobAttributes.execSystemId"
           label="Execution System"
           required={true}
-          description={''}
+          description="Specific system on which the application runs. The system must support execution."
         >
           <option value="">Please select a system</option>
           {data?.result?.map((system) => (
@@ -200,7 +200,7 @@ export const ExecOptions: React.FC = () => {
           name="jobType"
           label="Job Type"
           required={true}
-          description={''}
+          description="Default job type, BATCH or FORK. A job submission request can override it."
         >
           <option value="">Please select a job type</option>
           <option value={JobTypeEnum.Batch}>Batch</option>
@@ -212,7 +212,7 @@ export const ExecOptions: React.FC = () => {
             name="jobAttributes.execSystemLogicalQueue"
             label="Batch Logical Queue"
             required={false}
-            description={''}
+            description="Logical queue to use when running a batch job."
           >
             <option value="">Please select a queue</option>
             {queues.map((queue) => (

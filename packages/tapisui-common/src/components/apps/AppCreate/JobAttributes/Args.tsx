@@ -38,6 +38,7 @@ export const ArgField: React.FC<ArgFieldProps> = ({
       key={`${argType}.${index}`}
       title={!!argName && argName.length ? argName : argType}
       className={fieldArrayStyles.item}
+      open
     >
       <FormikInput
         name={`${name}.name`}

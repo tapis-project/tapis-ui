@@ -1,5 +1,4 @@
 /* eslint-disable no-template-curly-in-string */
-import { Input, FormGroup, Label } from 'reactstrap';
 import { ToolbarModalProps } from '../AppsToolbar';
 import { ErrorMessage, Form, Formik } from 'formik';
 import { FormikInput } from '@tapis/tapisui-common';
@@ -10,15 +9,18 @@ import * as Yup from 'yup';
 import { useQueryClient } from 'react-query';
 import { Apps as Hooks } from '@tapis/tapisui-hooks';
 import AdvancedSettings from './Settings/AdvancedSettings';
-import NewAppGuidedDialog from './NewAppGuidedDialog';
 import { LoadingButton } from '@mui/lab';
-import { JSONEditor } from '@tapis/tapisui-common';
 import {
+  Alert,
+  Box,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
+  Link as MuiLink,
+  Typography,
 } from '@mui/material';
+import { Link as RouterLink } from 'react-router-dom';
 
 import {
   RuntimeEnum,
@@ -33,8 +35,14 @@ import {
   ParameterSetLogConfig,
   AppFileInput,
   AppFileInputArray,
-  ReqPostApp,
 } from '@tapis/tapis-typescript-apps';
+
+type CreationStep = 'overview' | 'form' | 'confirmation';
+
+type CreatedApp = {
+  id: string;
+  version: string;
+};
 
 const CreateAppModal: React.FC<ToolbarModalProps> = ({ toggle }) => {
   const queryClient = useQueryClient();
@@ -42,24 +50,14 @@ const CreateAppModal: React.FC<ToolbarModalProps> = ({ toggle }) => {
     queryClient.invalidateQueries(Hooks.queryKeys.list);
   }, [queryClient]);
 
-  const { isLoading, isSuccess, error, reset, createApp } =
-    Hooks.useCreateApp();
+  const { isLoading, error, reset, createApp } = Hooks.useCreateApp();
 
   useEffect(() => {
     reset();
   }, [reset]);
 
-  const [simplified, setSimplified] = useState(false);
-  const [withJson, setWithJson] = useState(false);
-  // the third door: sectioned, launcher-v2 style — it owns its own dialog
-  const [guided, setGuided] = useState(false);
-  const onChange = useCallback(() => {
-    setSimplified(!simplified);
-  }, [setSimplified, simplified]);
-
-  const runtimeValues = Object.values(RuntimeEnum);
-  const runtimeOptionsValues = Object.values(RuntimeOptionEnum); // as RuntimeOptionEnum[];
-
+  const [step, setStep] = useState<CreationStep>('overview');
+  const [createdApp, setCreatedApp] = useState<CreatedApp | null>(null);
   const validationSchema = Yup.object({
     id: Yup.string()
       .min(1, 'ID must be at least 1 character long')
@@ -392,141 +390,142 @@ const CreateAppModal: React.FC<ToolbarModalProps> = ({ toggle }) => {
         },
       },
       true,
-      { onSuccess }
+      {
+        onSuccess: () => {
+          onSuccess();
+          setCreatedApp({ id, version });
+          setStep('confirmation');
+        },
+      }
     );
   };
-
-  if (guided) {
-    return <NewAppGuidedDialog onClose={toggle} />;
-  }
 
   return (
     <Dialog
       open={true}
       onClose={toggle}
-      aria-labelledby="Create App"
+      aria-labelledby="dialog-title"
       aria-describedby="A modal for creating an app"
       maxWidth={false} // disables the default maxWidth constraints
       fullWidth={false} // prevents auto-stretching to 100%
       PaperProps={{
-        style: { width: 'auto' }, // optional, helps content dictate width
+        style: {
+          width: 'min(calc(60vw + 48px), calc(100vw - 32px))',
+          height: 'min(48rem, calc(100vh - 64px))',
+        },
       }}
     >
-      <DialogTitle
-        id="dialog-title"
-        style={{ display: 'flex', justifyContent: 'space-between' }}
-      >
-        <div>Create App</div>
-        <div style={{ display: 'flex', flexDirection: 'row', gap: '8px' }}>
-          <LoadingButton
-            onClick={() => {
-              setGuided(true);
-            }}
-            variant="outlined"
-            color="info"
-            size="small"
-          >
-            guided
-          </LoadingButton>
-          <LoadingButton
-            onClick={() => {
-              setWithJson(false);
-            }}
-            variant={!withJson ? 'contained' : 'outlined'}
-            color="info"
-            size="small"
-          >
-            form
-          </LoadingButton>
-
-          <LoadingButton
-            onClick={() => {
-              setWithJson(true);
-            }}
-            variant={withJson ? 'contained' : 'outlined'}
-            color="info"
-            size="small"
-          >
-            json editor
-          </LoadingButton>
-        </div>
+      <DialogTitle id="dialog-title">
+        {step === 'overview' && 'App Creation Overview'}
+        {step === 'form' && 'Create App Form'}
+        {step === 'confirmation' && 'App Created'}
       </DialogTitle>
       <DialogContent>
-        {withJson ? (
-          <JSONEditor
-            style={{ width: '60vw', marginTop: '8px' }}
-            renderNewlinesInError
-            obj={{
-              id: '',
-              version: '',
-              containerImage: '',
-            }}
-            actions={[
-              {
-                color: !isSuccess ? 'error' : 'info',
-                name: !isSuccess ? 'cancel' : 'continue',
-                actionFn: toggle,
-              },
-              {
-                name: 'create app',
-                disableOnError: true,
-                disableOnUndefined: true,
-                disableOnIsLoading: true,
-                disableOnSuccess: true,
-                error:
-                  error !== null
-                    ? {
-                        title: 'Error',
-                        message: error.message,
-                      }
-                    : undefined,
-                result: isSuccess
-                  ? {
-                      success: isSuccess,
-                      message: 'Successfully created app',
-                    }
-                  : undefined,
-                isLoading,
-                isSuccess,
-                validator: (obj: ReqPostApp | undefined) => {
-                  let success: boolean = false;
-                  let message: string = '';
-                  try {
-                    validationSchema.validateSync(obj, { abortEarly: false });
-                    success = true;
-                  } catch (e) {
-                    (e as Yup.ValidationError).errors.map(
-                      (msg, i) => (message = message + `#${i + 1}: ${msg}\n`)
-                    );
-                  }
+        {step === 'overview' && (
+          <Box sx={{ display: 'grid', gap: 2 }}>
+            <Typography>
+              Tapis applications let you define software that can be executed on
+              computing resources through the TACC portal.
+            </Typography>
 
-                  return {
-                    success,
-                    message,
-                  };
-                },
-                actionFn: (obj: ReqPostApp | undefined) => {
-                  if (obj !== undefined) {
-                    createApp(
-                      {
-                        reqPostApp: obj,
-                      },
-                      true,
-                      { onSuccess }
-                    );
-                  }
-                },
-              },
-            ]}
-            onCloseError={() => {
-              reset();
-            }}
-            onCloseSuccess={() => {
-              reset();
-            }}
-          />
-        ) : (
+            <Box>
+              <Typography variant="subtitle1" component="h2" fontWeight={600}>
+                How it works
+              </Typography>
+              <Box component="ol" sx={{ mt: 1, mb: 0, pl: 3 }}>
+                <li>
+                  <Typography component="span" fontWeight={600}>
+                    Define your application
+                  </Typography>{' '}
+                  - Provide a container image and application configuration.
+                </li>
+                <li>
+                  <Typography component="span" fontWeight={600}>
+                    Choose where it runs
+                  </Typography>{' '}
+                  - Select an execution system that supports your application.
+                </li>
+                <li>
+                  <Typography component="span" fontWeight={600}>
+                    Run your application
+                  </Typography>{' '}
+                  - Once registered, submit jobs using your application.
+                </li>
+              </Box>
+            </Box>
+
+            <Box>
+              <Typography variant="subtitle1" component="h2" fontWeight={600}>
+                Make sure you have the following
+              </Typography>
+              <Box component="ul" sx={{ mt: 1, mb: 0, pl: 3 }}>
+                <li>
+                  <Typography component="span" fontWeight={600}>
+                    Tapis account and access:
+                  </Typography>{' '}
+                  You must be authenticated against the correct Tapis tenant and
+                  authorized to create applications.
+                </li>
+                <li>
+                  <Typography component="span" fontWeight={600}>
+                    Container image:
+                  </Typography>{' '}
+                  Know the image name and tag, such as{' '}
+                  <Box component="code">docker.io/hello-world:latest</Box>. The
+                  image must be accessible to the execution environment.
+                </li>
+                <li>
+                  <Typography component="span" fontWeight={600}>
+                    Execution system access:
+                  </Typography>{' '}
+                  To run jobs, you&apos;ll need access to an execution system
+                  with <Box component="code">canExec</Box> enabled and
+                  appropriate permissions.
+                </li>
+                <li>
+                  <Typography component="span" fontWeight={600}>
+                    Additional permissions:
+                  </Typography>{' '}
+                  Some systems require additional credentials, allocations, or
+                  permission to access files and software.
+                </li>
+              </Box>
+            </Box>
+
+            <Box>
+              <Typography variant="subtitle1" component="h2" fontWeight={600}>
+                Learn more
+              </Typography>
+              <Box component="ul" sx={{ mt: 1, mb: 0, pl: 3 }}>
+                <li>
+                  <MuiLink
+                    href="https://tapis.readthedocs.io/en/latest/technical/apps.html"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Tapis Applications documentation
+                  </MuiLink>
+                </li>
+                <li>
+                  <MuiLink
+                    href="https://tapis.readthedocs.io/en/latest/technical/jobs.html#container-runtimes"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Container runtimes documentation
+                  </MuiLink>
+                </li>
+              </Box>
+            </Box>
+          </Box>
+        )}
+        {step === 'form' && (
           <div className={styles['modal-settings']}>
+            {error && (
+              <Alert severity="error" sx={{ mb: 2 }}>
+                {error.message}
+              </Alert>
+            )}
             <Formik
               initialValues={initialValues}
               validationSchema={validationSchema}
@@ -543,19 +542,19 @@ const CreateAppModal: React.FC<ToolbarModalProps> = ({ toggle }) => {
                     name="id"
                     label="Application ID"
                     required={true}
-                    description={`App ID`}
+                    description="A short application name that is unique within the tenant. ID and version together identify an app version."
                     aria-label="Input"
                   />
                   <FormikInput
                     name="version"
                     label="Application Version"
                     required={true}
-                    description={`App Version`}
+                    description="The application version. ID and version must be unique within the tenant; semantic versioning is recommended."
                     aria-label="Input"
                   />
                   <FormikInput
                     name="containerImage"
-                    description="Container Image"
+                    description="Required reference to the container image or ZIP payload that Tapis runs."
                     label="Container Image"
                     required={true}
                     aria-label="Input"
@@ -564,26 +563,32 @@ const CreateAppModal: React.FC<ToolbarModalProps> = ({ toggle }) => {
                     name="description"
                     label="Description"
                     required={false}
-                    description={`App Description`}
+                    description="An optional, more detailed description of the application."
                     aria-label="Input"
                   />
                   <FormikSelect
                     name="runtime"
-                    description="The application runtime"
+                    description="Runtime used to execute the application: DOCKER, SINGULARITY, or ZIP. The service default is DOCKER."
                     label="Runtime Type"
                     required={false}
                     data-testid="runtime"
                   >
                     <option defaultValue={''}>Please select a runtime</option>
-                    {runtimeValues.map((values) => {
-                      return <option>{values}</option>;
-                    })}
+                    <option value={RuntimeEnum.Docker}>
+                      DOCKER (container image for Docker systems)
+                    </option>
+                    <option value={RuntimeEnum.Singularity}>
+                      SINGULARITY (Apptainer image for HPC systems)
+                    </option>
+                    <option value={RuntimeEnum.Zip}>
+                      ZIP (host-compatible executable archive)
+                    </option>
                   </FormikSelect>
 
                   {formikProps.values.runtime !== RuntimeEnum.Docker && (
                     <FormikSelect
                       name="runtimeOptions"
-                      description="The runtime command for the application"
+                      description="Options that apply to the selected runtime. For SINGULARITY, select SINGULARITY_RUN."
                       label="Runtime Options"
                       required={false}
                       data-testid="runtimeOptions"
@@ -591,42 +596,75 @@ const CreateAppModal: React.FC<ToolbarModalProps> = ({ toggle }) => {
                       <option defaultValue={''}>
                         Please select a runtime option
                       </option>
-                      {runtimeOptionsValues.map((values) => {
-                        return <option>{values}</option>;
-                      })}
+                      <option value={RuntimeOptionEnum.None}>
+                        NONE (use the runtime default)
+                      </option>
+                      <option value={RuntimeOptionEnum.SingularityRun}>
+                        SINGULARITY_RUN (run a Singularity image's runscript)
+                      </option>
                     </FormikSelect>
                   )}
 
-                  <FormGroup check>
-                    <Label check size="sm" className={`form-field__label`}>
-                      <Input type="checkbox" onChange={onChange} />
-                      Advanced Settings
-                    </Label>
-                  </FormGroup>
-                  <AdvancedSettings simplified={simplified} />
-                  {/* <AdvancedSettings simplified/> */}
+                  <AdvancedSettings />
                 </Form>
               )}
             </Formik>
           </div>
         )}
+        {step === 'confirmation' && createdApp && (
+          <Box sx={{ py: 1, display: 'grid', gap: 2 }}>
+            <Typography>
+              Your app was created successfully.{' '}
+              <RouterLink to={`/apps/${createdApp.id}/${createdApp.version}`}>
+                Open {createdApp.id}:{createdApp.version}
+              </RouterLink>
+            </Typography>
+            <Box>
+              <Typography variant="subtitle2" component="h2" gutterBottom>
+                Publish this app
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                Open the app, find the Sharing &amp; Access section, and select
+                “make public.” This makes the app available to everyone in the
+                tenant.
+              </Typography>
+            </Box>
+          </Box>
+        )}
       </DialogContent>
-      {!withJson && (
-        <DialogActions>
-          <LoadingButton onClick={toggle}>
-            {isSuccess ? 'Continue' : 'Cancel'}
+      <DialogActions>
+        {step === 'overview' && (
+          <>
+            <LoadingButton onClick={toggle}>Cancel</LoadingButton>
+            <LoadingButton
+              onClick={() => setStep('form')}
+              variant="contained"
+              autoFocus
+            >
+              Continue
+            </LoadingButton>
+          </>
+        )}
+        {step === 'form' && (
+          <>
+            <LoadingButton onClick={toggle}>Cancel</LoadingButton>
+            <LoadingButton
+              type="submit"
+              form="newapp-form"
+              loading={isLoading}
+              variant="contained"
+              autoFocus
+            >
+              Create App
+            </LoadingButton>
+          </>
+        )}
+        {step === 'confirmation' && (
+          <LoadingButton onClick={toggle} variant="contained" autoFocus>
+            Done
           </LoadingButton>
-          <LoadingButton
-            onClick={toggle}
-            disabled={isSuccess}
-            loading={isLoading}
-            variant="outlined"
-            autoFocus
-          >
-            Create App
-          </LoadingButton>
-        </DialogActions>
-      )}
+        )}
+      </DialogActions>
     </Dialog>
   );
 };

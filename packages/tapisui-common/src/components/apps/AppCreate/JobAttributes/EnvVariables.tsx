@@ -29,6 +29,7 @@ const EnvVariableField: React.FC<EnvVariableFieldProps> = ({
       key={`envVariables.${index}`}
       title={!!key && key.length ? key : 'Environment Variable'}
       className={fieldArrayStyles.item}
+      open
     >
       <FormikInput
         name={`jobAttributes.parameterSet.envVariables.${index}.key`}

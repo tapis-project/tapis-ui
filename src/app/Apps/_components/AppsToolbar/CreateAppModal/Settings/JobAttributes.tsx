@@ -12,7 +12,7 @@ const JobSettings: React.FC = () => {
   return (
     <div>
       <h2>Exec Options</h2>
-      <Collapse title="Execution Options" className={styles['array']}>
+      <Collapse title="Execution Options" className={styles['array']} open>
         <ExecOptions />
       </Collapse>
       <hr />
@@ -30,7 +30,7 @@ const JobSettings: React.FC = () => {
       <hr />
 
       <h2>Archive Options</h2>
-      <Collapse title="Archive Options" className={styles['array']}>
+      <Collapse title="Archive Options" className={styles['array']} open>
         <Archive />
       </Collapse>
       <hr />
