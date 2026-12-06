@@ -1,6 +1,4 @@
-import {
-  createExtension,
-} from '@tapis/tapisui-extensions-core';
+import { createExtension } from '@tapis/tapisui-extensions-core';
 import { tasks as generatedTasks } from './gen';
 import {
   MLEdge,
@@ -42,6 +40,7 @@ import {
   VideoSegmentationTracking,
 } from './pages';
 import { portalStrips } from './portalStrips';
+import { SmartCurriculumDesigner } from './pages/SmartCurriculumDesigner';
 
 const extension = createExtension({
   allowMultiTenant: false,
@@ -112,6 +111,7 @@ const extension = createExtension({
     'no-code-image-lab',
     'no-code-workflow-studio',
     'earth-data-hub',
+    'smart-curriculum-designer',
     'harp',
     'isaw-portal',
     'insights',
@@ -156,6 +156,7 @@ const extension = createExtension({
           'no-code-image-lab',
           'no-code-workflow-studio',
           'earth-data-hub',
+          'smart-curriculum-designer',
           'harp',
           'intelligent-edge-management-service',
           'isaw-portal',
@@ -456,6 +457,13 @@ extension.registerService({
   sidebarDisplayName: 'Video Segmentation and Tracking',
   iconName: 'globe',
   component: VideoSegmentationTracking,
+});
+
+extension.registerService({
+  id: 'smart-curriculum-designer',
+  sidebarDisplayName: 'Smart Curriculum Designer',
+  iconName: 'globe',
+  component: SmartCurriculumDesigner,
 });
 
 extension.registerService({
