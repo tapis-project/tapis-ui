@@ -142,6 +142,20 @@ export const CATALOGS: Catalog[] = [
         status: 'live',
       },
       {
+        label: 'Smart Curriculum Designer',
+        description:
+          'An AI-driven educational framework that integrates automated curriculum generation with an end-to-end computer vision pipeline, enabling learning for high school and undergraduate students combining domain agnostic datasets with machine learning and AI concepts.',
+        name: 'Smart Curriculum Designer',
+        href: '/smart-curriculum-designer',
+        links: [
+          {
+            label: 'Repo',
+            href: 'https://github.com/ICICLE-ai/curriculum-generator',
+          },
+        ],
+        status: 'live',
+      },
+      {
         label:
           'ICICLE Chatbook: A Chatbook built on top of ICICLE CI services to let you chat with your text, PDF, and other data.',
         description:
