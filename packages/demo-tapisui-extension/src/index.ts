@@ -49,7 +49,7 @@ const extension = createExtension({
         name: 'Workbench',
         defaultOpen: true,
         mainServices: [
-          'ml-hub',
+          'mlhub',
           'smart-detection',
           'smart-segmentation',
           'patra',
@@ -82,7 +82,7 @@ const extension = createExtension({
   mainSidebarServices: [
     'workflows',
     'pods',
-    'ml-hub',
+    'mlhub',
     'smart-detection',
     'smart-segmentation',
     'patra',

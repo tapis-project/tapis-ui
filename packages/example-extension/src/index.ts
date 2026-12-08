@@ -19,7 +19,7 @@ const extension = createExtension({
     'files',
     'workflows',
     'pods',
-    'ml-hub',
+    'mlhub',
     'my-new-page',
   ],
   authMethods: ['implicit', 'password'],
