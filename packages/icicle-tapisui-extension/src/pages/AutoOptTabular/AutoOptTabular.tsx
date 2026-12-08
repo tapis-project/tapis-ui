@@ -129,13 +129,10 @@ const AutoOptTabularForm: React.FC = () => {
           const errBody = await response.text();
           let details = errBody;
           try {
-            details = JSON.stringify(
-              JSON.parse(errBody).detail ?? JSON.parse(errBody),
-              null,
-              2
-            );
+            const parsed = JSON.parse(errBody);
+            details = JSON.stringify(parsed.detail ?? parsed, null, 2);
           } catch {
-            details = details;
+            // not JSON: show the body as it came
           }
           throw new Error(
             `Job submission failed (${response.status}): ${response.statusText}: ${details}`

@@ -38,10 +38,10 @@ import {
   WorkflowStudio,
   EarthDataHub,
   VideoSegmentationTracking,
-  SecurePrivacy
+  SecurePrivacy,
+  SmartCurriculumDesigner,
 } from './pages';
 import { portalStrips } from './portalStrips';
-import { SmartCurriculumDesigner } from './pages/SmartCurriculumDesigner';
 
 const extension = createExtension({
   allowMultiTenant: false,

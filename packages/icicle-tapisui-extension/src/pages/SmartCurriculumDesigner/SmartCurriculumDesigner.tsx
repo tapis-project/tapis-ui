@@ -13,7 +13,8 @@ export const SmartCurriculumDesigner: Component = ({ accessToken }) => {
       {accessToken ? (
         <iframe
           style={{ flexGrow: 1, border: 'none' }}
-          src={`https://smartcurriculumdesigner.pods.icicleai.tapis.io/`}
+          src="https://smartcurriculumdesigner.pods.icicleai.tapis.io/"
+          title="Smart Curriculum Designer"
         />
       ) : (
         <>Invalid JWT. Log out of TapisUI then log back in</>
