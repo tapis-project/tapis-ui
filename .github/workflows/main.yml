@@ -159,7 +159,11 @@ jobs:
       - name: Build_Tapis_UI_Image
         run: |
           BRANCH="${{ needs.Resolve_Image_Tag.outputs.image_tag }}"
-          docker build -f Dockerfile.nix -t tapis/tapisui:$BRANCH .
+          docker build -f Dockerfile.nix \
+            --build-arg TAPISUI_COMMIT=${{ github.sha }} \
+            --build-arg TAPISUI_IMAGE_TAG=$BRANCH \
+            --build-arg TAPISUI_BUILD=$(date -u +%Y-%m-%dT%H:%M:%SZ) \
+            -t tapis/tapisui:$BRANCH .
       - name: Push_Image
         run: docker push tapis/tapisui:${{ needs.Resolve_Image_Tag.outputs.image_tag }}
 
@@ -191,7 +195,12 @@ jobs:
       - name: Build_And_Push_PR_Image
         run: |
           TAG=pr-${{ github.event.pull_request.number }}
-          docker build -f Dockerfile.nix -t tapis/tapisui:$TAG .
+          # head.sha, not github.sha: on a PR that is GitHub's throwaway merge commit
+          docker build -f Dockerfile.nix \
+            --build-arg TAPISUI_COMMIT=${{ github.event.pull_request.head.sha }} \
+            --build-arg TAPISUI_IMAGE_TAG=$TAG \
+            --build-arg TAPISUI_BUILD=$(date -u +%Y-%m-%dT%H:%M:%SZ) \
+            -t tapis/tapisui:$TAG .
           docker push tapis/tapisui:$TAG
       - name: Summarize
         run: |

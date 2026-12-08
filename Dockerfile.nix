@@ -39,4 +39,23 @@ RUN --mount=type=cache,target=/tapisui/node_modules/.cache \
 
 FROM nginx:alpine as production-stage
 COPY --from=build-stage /tapisui/dist /usr/share/nginx/html
+
+# Build provenance at /build.json, in the shape the Tapis services' healthchecks
+# use: version = <release>-<8-char commit>, release = the top '## ' heading of
+# CHANGELOG.md (as pods does), image_tag = the image's own tag (alpha48, dev...).
+# CI passes the commit; scripts/image.sh does the same for images built by hand.
+# A build that passes no commit reports the release alone, never a guess.
+# Kept in this stage so they never invalidate the build-stage cache.
+ARG TAPISUI_COMMIT=
+ARG TAPISUI_IMAGE_TAG=local
+ARG TAPISUI_BUILD=
+COPY CHANGELOG.md /tmp/CHANGELOG.md
+RUN release=$(sed -n 's/^## \([^ ]*\).*/\1/p' /tmp/CHANGELOG.md | head -1) \
+ && rm /tmp/CHANGELOG.md \
+ && commit=$(printf '%.8s' "$TAPISUI_COMMIT") \
+ && if [ -n "$commit" ]; then version="$release-$commit"; commit="\"$commit\""; else version="$release"; commit=null; fi \
+ && if [ -n "$TAPISUI_BUILD" ]; then build="\"$TAPISUI_BUILD\""; else build=null; fi \
+ && printf '{"component":"tapisui","version":"%s","release":"%s","commit":%s,"build":%s,"image_tag":"%s"}\n' \
+      "$version" "$release" "$commit" "$build" "$TAPISUI_IMAGE_TAG" \
+      > /usr/share/nginx/html/build.json
 CMD ["nginx", "-g", "daemon off;"]

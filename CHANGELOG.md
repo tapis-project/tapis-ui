@@ -13,7 +13,7 @@ You may also reference live-docs based on the OpenAPI v3 specification here:
 https://tapis-project.github.io/live-docs
 
 
-## 26Q3.0-alpha
+## 26Q4.0-alpha
 
 > Not released yet. Entries are added as features land; the `-alpha` suffix comes off
 > when the release is tagged.
