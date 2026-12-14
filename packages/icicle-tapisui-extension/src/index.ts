@@ -84,6 +84,8 @@ const extension = createExtension({
   hideBreadcrumbRoutes: ['/home'],
   topBar: portalStrips(),
   mainSidebarServices: [
+    'training-catalog',
+    'insights',
     'workflows',
     'pods',
     'ai-hub',
@@ -92,7 +94,6 @@ const extension = createExtension({
     'open-web-ui',
     'jupyter-lab',
     'analytics',
-    'training-catalog',
     'home',
     'icicle-chatbook',
     'science-agents',
@@ -116,7 +117,6 @@ const extension = createExtension({
     'smart-curriculum-designer',
     'harp',
     'isaw-portal',
-    'insights',
     'auto-opt-tabular',
     'fnas-lcd',
     'secure-privacy',
@@ -139,11 +139,12 @@ const extension = createExtension({
         name: 'ICICLE Services',
         defaultOpen: true,
         mainServices: [
+          'training-catalog',
+          'insights',
           'ai-hub',
           'open-web-ui',
           'jupyter-lab',
           'analytics',
-          'training-catalog',
           'icicle-chatbook',
           'science-agents',
           'food-flow-portal',
@@ -163,7 +164,6 @@ const extension = createExtension({
           'harp',
           'intelligent-edge-management-service',
           'isaw-portal',
-          'insights',
           'auto-opt-tabular',
           'fnas-lcd',
           'secure-privacy',
@@ -276,6 +276,21 @@ extension.registerService({
   component: IcicleServicesV2,
 });
 
+extension.registerService({
+  id: 'training-catalog',
+  sidebarDisplayName: 'Training Catalog',
+  iconName: 'menu_book',
+  component: TrainingCatalog,
+});
+
+extension.registerService({
+  id: 'insights',
+  sidebarDisplayName: 'Insights',
+  // the TACC icon font has no 'insights' glyph
+  iconName: 'bar-graph',
+  component: Insights,
+});
+
 // The former Portal Home, kept accessible (no longer the landing page).
 extension.registerService({
   id: 'portal-home',
@@ -373,13 +388,6 @@ extension.registerService({
   sidebarDisplayName: 'Smart Scheduler',
   iconName: 'globe',
   component: SmartScheduler,
-});
-
-extension.registerService({
-  id: 'training-catalog',
-  sidebarDisplayName: 'Training Catalog',
-  iconName: 'globe',
-  component: TrainingCatalog,
 });
 
 extension.registerService({
@@ -504,14 +512,6 @@ extension.registerService({
   sidebarDisplayName: 'I-SAW Portal',
   iconName: 'globe',
   component: ISAWPortal,
-});
-
-extension.registerService({
-  id: 'insights',
-  sidebarDisplayName: 'Insights',
-  // the TACC icon font has no 'insights' glyph
-  iconName: 'bar-graph',
-  component: Insights,
 });
 
 extension.registerService({

@@ -90,11 +90,29 @@ const services: ServiceItem[] = [
     internal: true,
   },
   {
+    label: 'HARP UI - HPC Application Runtime Predictor',
+    name: 'HARP',
+    link: '/harp',
+    internal: true,
+  },
+  {
+    label: 'Fast Neural Architecture Synthesizer for Latency-constrained Deployment',
+    name: 'FNAS-LCD',
+    link: '/fnas-lcd',
+    internal: true,
+  },
+  {
+    label: 'S.E.C.U.R.E. Privacy, Secure Exchange, Compliance, Understanding & Risk Evaluation',
+    name: 'S.E.C.U.R.E.',
+    link: '/secure-privacy',
+    internal: true,
+  },
+  {
     label: 'Authentic dataset augmentation for video datasets',
     name: 'Upcoming',
     link: '#',
     upcoming: true,
-  },
+  }
 ];
 
 const sortedServices = sortServices(services);
