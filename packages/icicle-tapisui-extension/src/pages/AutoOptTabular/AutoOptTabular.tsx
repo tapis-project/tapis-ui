@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { useTapisConfig } from '@tapis/tapisui-hooks';
+import { trackUse } from '../../visits';
 import {
   Box,
   TextField,
@@ -141,6 +142,7 @@ const AutoOptTabularForm: React.FC = () => {
 
         const result = await response.json();
         setSubmitSuccess(`Job submitted successfully. Job ID: ${result.uuid}`);
+        trackUse('auto-opt-tabular', jwt);
         formik.resetForm();
       } catch (err: any) {
         setSubmitError(err.message ?? 'An unknown error occurred.');

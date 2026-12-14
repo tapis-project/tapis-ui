@@ -42,6 +42,7 @@ import {
   SmartCurriculumDesigner,
 } from './pages';
 import { portalStrips } from './portalStrips';
+import { countVisits } from './visits';
 
 const extension = createExtension({
   allowMultiTenant: false,
@@ -265,6 +266,9 @@ const extension = createExtension({
 // Order of registration determines sidebar order!!
 // Home = the Services Board. The app router redirects '/' to the 'home' service's
 // route, so the board is now the default landing page and the top sidebar item.
+// Count visits to every service registered below. See ./visits.tsx.
+countVisits(extension);
+
 extension.registerService({
   id: 'home',
   sidebarDisplayName: 'Home',
