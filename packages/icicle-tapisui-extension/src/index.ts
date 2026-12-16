@@ -279,7 +279,7 @@ extension.registerService({
 extension.registerService({
   id: 'training-catalog',
   sidebarDisplayName: 'Training Catalog',
-  iconName: 'menu_book',
+  iconName: 'globe',
   component: TrainingCatalog,
 });
 
